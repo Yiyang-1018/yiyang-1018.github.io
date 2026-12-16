@@ -11,6 +11,18 @@ nav_order: 4
 {% assign years = issues | map: "year" | uniq %}
 
 <section class="yekatit-collection" aria-label="Yekatit issue collection">
+  <header class="yekatit-masthead">
+    <h1 class="yekatit-masthead-title">
+      <span class="yekatit-wordmark">
+        <img src="{{ '/assets/img/yekatit/1990-09.webp' | relative_url }}" alt="Quarterly Yekatit" width="420" height="595" decoding="async" fetchpriority="high">
+      </span>
+    </h1>
+    <div class="yekatit-masthead-text">
+      <p class="yekatit-masthead-kicker">Digital archive</p>
+      <p class="yekatit-masthead-description">Ethiopia’s English-language quarterly</p>
+      <p class="yekatit-masthead-meta">Addis Ababa &middot; June 1980 – June 1991 &middot; {{ issues.size }} issues</p>
+    </div>
+  </header>
   <p>
     Browse {{ issues.size }} digitised issues of <em>Quarterly Yekatit</em> from June 1980 to June 1991.
     The issues follow Ethiopia’s rural literacy campaigns, constitutional debates and the change of government in 1991.
@@ -52,10 +64,91 @@ nav_order: 4
     {% endfor %}
   </ul>
 
-  <p class="yekatit-credit">Catalogue and OCR by Yiyang Chen.</p>
+  <p class="yekatit-credit">Catalogue and OCR by Yiyang Chen. Masthead reproduced from the September 1990 issue (Vol. XIV, no. 1).</p>
 </section>
 
 <style>
+
+  /* Retain the front-matter title for navigation and metadata, but use
+     the original journal masthead as the visible heading on this page. */
+  .post:has(.yekatit-collection) > .post-header {
+    display: none;
+  }
+
+  .yekatit-masthead {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.25rem, 4vw, 2.75rem);
+    padding: 0.8rem 0 1.5rem;
+    margin: 0 0 1.4rem;
+    border-bottom: 1px solid var(--global-divider-color, #bbb);
+  }
+
+  .yekatit-masthead-title {
+    margin: 0;
+    flex: 0 0 clamp(150px, 28%, 210px);
+    line-height: 1;
+  }
+
+  /* A non-destructive crop of the September 1990 cover, using the
+     original cover thumbnail (420 × 595 px); no redrawn lettering. */
+  .yekatit-wordmark {
+    position: relative;
+    display: block;
+    aspect-ratio: 134 / 85;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .yekatit-wordmark img {
+    position: absolute;
+    display: block;
+    width: 313.432836%;
+    max-width: none;
+    height: auto;
+    left: -27.611940%;
+    top: -30.588235%;
+    border-radius: 0;
+  }
+
+  .yekatit-masthead-text {
+    min-width: 0;
+  }
+
+  .yekatit-masthead-kicker {
+    font-size: clamp(1.55rem, 3.1vw, 2.3rem);
+    line-height: 1.16;
+    font-weight: 400;
+    letter-spacing: -0.035em;
+    margin: 0 0 0.45rem;
+  }
+
+  .yekatit-masthead-description {
+    font-size: 1rem;
+    line-height: 1.45;
+    margin: 0 0 0.55rem;
+  }
+
+  .yekatit-masthead-meta {
+    color: var(--global-text-color-light);
+    font-size: 0.83rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  @media (max-width: 530px) {
+    .yekatit-masthead {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 1rem;
+      padding-top: 0.35rem;
+    }
+    .yekatit-masthead-title {
+      flex: none;
+      width: min(190px, 65%);
+    }
+  }
+
   .yekatit-collection > p {
     max-width: 68ch;
   }
