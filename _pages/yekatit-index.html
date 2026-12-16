@@ -15,7 +15,7 @@ nav: false
   <p><a href="{{ '/archives/yekatit/' | relative_url }}">&larr; Back to the digital archive</a></p>
   <p>{{ total }} entries. The index may contain OCR errors or omissions.</p>
   <div class="index-controls" hidden>
-    <label for="article-search">Search titles</label>
+    <label for="article-search">Search titles or authors</label>
     <input id="article-search" type="search" placeholder="e.g. literature, OAU, constitution" autocomplete="off">
     <label for="article-year">Year</label>
     <select id="article-year">
@@ -25,23 +25,38 @@ nav: false
     </select>
     <span id="article-count" role="status">{{ total }} entries</span>
   </div>
-  <div class="index-table-wrap">
-    <table class="index-table">
-      <thead><tr><th scope="col">Contents heading</th><th scope="col">Issue</th><th scope="col">Page</th><th scope="col">Read</th></tr></thead>
-      <tbody>
-        {% for issue in issues %}
-          {% assign entries = toc[issue.id] %}
-          {% for entry in entries %}
-          <tr data-year="{{ issue.year }}" data-title="{{ entry.title | escape }}">
-            <td>{{ entry.title | escape }}</td>
-            <td><a href="{{ '/archives/yekatit/' | relative_url }}#issue-{{ issue.id }}">{{ issue.date }}</a><span class="index-volume">Vol. {{ issue.volume }}, no. {{ issue.number }}</span></td>
-            <td class="index-page">{{ entry.page }}</td>
-            <td><a href="{{ issue.pdf | escape }}" target="_blank" rel="noopener" aria-label="Open {{ issue.date | escape }} issue PDF">PDF</a></td>
-          </tr>
-          {% endfor %}
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="index-actions" hidden>
+    <button type="button" id="index-expand">Expand all</button>
+    <button type="button" id="index-collapse">Collapse all</button>
+  </div>
+  <div class="index-issues">
+    {% assign sorted_issues = issues | sort: 'id' %}
+    {% for issue in sorted_issues %}
+      {% assign entries = toc[issue.id] %}
+      <details class="index-issue" data-year="{{ issue.year }}" id="index-{{ issue.id }}">
+        <summary>
+          <span class="index-issue-heading"><strong>{{ issue.date }}</strong><span class="index-volume">Vol. {{ issue.volume }}, no. {{ issue.number }}</span></span>
+          <span class="index-issue-count">{{ entries.size }} entries</span>
+        </summary>
+        <div class="index-issue-body">
+          <div class="index-issue-links">
+            <a href="{{ '/archives/yekatit/' | relative_url }}#issue-{{ issue.id }}">View issue in archive</a>
+            <a href="{{ issue.pdf | escape }}" target="_blank" rel="noopener">Open PDF &nearr;</a>
+          </div>
+          <table class="index-table">
+            <thead><tr><th scope="col">Article title</th><th scope="col" class="index-page">Page</th></tr></thead>
+            <tbody>
+              {% for entry in entries %}
+              <tr data-title="{{ entry.title | escape }}" data-heading="{{ entry.contents_heading | default: '' | escape }}" data-author="{{ entry.author | default: '' | escape }}">
+                <td>{{ entry.title | escape }}{% if entry.author and entry.author != '' %}<span class="index-byline">{{ entry.author | escape }}</span>{% endif %}</td>
+                <td class="index-page">{{ entry.page }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    {% endfor %}
     <p id="index-empty" hidden>No matching entries.</p>
   </div>
   <p class="index-credit">Catalogue and OCR by Yiyang Chen.</p>
@@ -61,30 +76,61 @@ nav: false
 .yekatit-index .index-credit, .yekatit-index #article-count {font-size:.85rem; color:var(--global-text-color-light);}
 .yekatit-index .index-credit {margin-top:1.5rem;}
 @media(max-width:530px){.yekatit-index .index-table th,.yekatit-index .index-table td{padding:.5rem .25rem;font-size:.83rem;}}
+
+.yekatit-index .index-actions {display:flex; flex-wrap:wrap; gap:.6rem; margin:0 0 .9rem;}
+.yekatit-index .index-actions button {background:transparent; color:var(--global-text-color); border:1px solid var(--global-divider-color,#bbb); border-radius:4px; padding:.35rem .65rem; font-size:.82rem; cursor:pointer;}
+.yekatit-index .index-issue {border:1px solid var(--global-divider-color,#bbb); border-radius:5px; margin:0 0 .55rem; overflow:hidden;}
+.yekatit-index .index-issue > summary {display:flex; align-items:center; gap:.75rem; padding:.8rem .9rem; cursor:pointer; list-style:none;}
+.yekatit-index .index-issue > summary::-webkit-details-marker {display:none;}
+.yekatit-index .index-issue > summary::before {content:""; width:.48rem; height:.48rem; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(-45deg); flex:none;}
+.yekatit-index .index-issue[open] > summary::before {transform:rotate(45deg);}
+.yekatit-index .index-issue-heading {flex:1; min-width:0;}
+.yekatit-index .index-issue-count {color:var(--global-text-color-light); font-size:.82rem; white-space:nowrap;}
+.yekatit-index .index-issue-body {padding:0 .9rem .8rem;}
+.yekatit-index .index-issue-links {display:flex; flex-wrap:wrap; gap:.6rem 1rem; padding:.35rem 0 .65rem; font-size:.82rem;}
+.yekatit-index .index-byline {display:block; color:var(--global-text-color-light); font-size:.8rem; margin-top:.15rem;}
+.yekatit-index .index-table .index-page {text-align:right; width:4rem; white-space:nowrap;}
+.yekatit-index summary:focus-visible,.yekatit-index button:focus-visible {outline:2px solid currentColor; outline-offset:-3px;}
 </style>
 <script>
 (() => {
   const search = document.getElementById('article-search');
   const year = document.getElementById('article-year');
-  const rows = [...document.querySelectorAll('.index-table tbody tr')];
+  const groups = [...document.querySelectorAll('.index-issue')];
+  const total = groups.reduce((n,g) => n + g.querySelectorAll('tbody tr').length, 0);
   const count = document.getElementById('article-count');
   const empty = document.getElementById('index-empty');
   const normalize = value => value.normalize('NFKD').toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[—–]/g, '-').trim();
   function filter() {
     const terms = normalize(search.value).split(/\s+/).filter(Boolean);
     let matches = 0;
-    for (const row of rows) {
-      const title = normalize(row.dataset.title);
-      const visible = (!year.value || row.dataset.year === year.value) && terms.every(term => title.includes(term));
-      row.hidden = !visible;
-      if (visible) matches++;
+    for (const group of groups) {
+      const yearMatches = !year.value || group.dataset.year === year.value;
+      let found = 0;
+      for (const row of group.querySelectorAll('tbody tr')) {
+        const searchable = normalize(row.dataset.title + ' ' + row.dataset.heading + ' ' + row.dataset.author);
+        const visible = yearMatches && terms.every(term => searchable.includes(term));
+        row.hidden = !visible;
+        if (visible) found++;
+      }
+      group.hidden = found === 0;
+      group.open = found > 0 && terms.length > 0;
+      group.querySelector('.index-issue-count').textContent = found + (found === 1 ? ' entry' : ' entries');
+      matches += found;
     }
-    count.textContent = matches + (matches === 1 ? ' entry' : ' entries') + ' of ' + rows.length;
+    count.textContent = matches + (matches === 1 ? ' entry' : ' entries') + ' of ' + total;
     empty.hidden = matches !== 0;
   }
   search.parentElement.hidden = false;
+  document.querySelector('.index-actions').hidden = false;
   search.addEventListener('input', filter);
   year.addEventListener('change', filter);
+  document.getElementById('index-expand').addEventListener('click', () => {
+    for (const group of groups) if (!group.hidden) group.open = true;
+  });
+  document.getElementById('index-collapse').addEventListener('click', () => {
+    for (const group of groups) group.open = false;
+  });
   filter();
 })();
 </script>
