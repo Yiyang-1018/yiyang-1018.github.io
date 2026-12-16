@@ -1,0 +1,213 @@
+---
+layout: page
+title: Yekatit
+description: A digital collection of Ethiopia’s English-language quarterly
+permalink: /archives/yekatit/
+nav: true
+nav_order: 4
+---
+
+{% assign issues = site.data.yekatit_issues %}
+{% assign years = issues | map: "year" | uniq %}
+
+<section class="yekatit-collection" aria-label="Yekatit issue collection">
+  <p>
+    Browse {{ issues.size }} digitised issues of <em>Quarterly Yekatit</em> from June 1980 to June 1991.
+    The issues follow Ethiopia’s rural literacy campaigns, constitutional debates and the change of government in 1991.
+  </p>
+  <p>
+    Select a cover to open the issue PDF. Hover over a cover or open <strong>Issue summary</strong> for a short introduction.
+  </p>
+
+  <div class="yekatit-filter" hidden>
+    <label for="yekatit-year">Publication year</label>
+    <select id="yekatit-year">
+      <option value="">All years</option>
+      {% for year in years %}
+        <option value="{{ year }}">{{ year }}</option>
+      {% endfor %}
+    </select>
+    <span id="yekatit-count" role="status">{{ issues.size }} issues</span>
+  </div>
+
+  <ul class="yekatit-grid" role="list">
+    {% for issue in issues %}
+      {% assign cover_path = '/assets/img/yekatit/' | append: issue.id | append: '.webp' %}
+      <li class="yekatit-issue" id="issue-{{ issue.id }}" data-year="{{ issue.year }}">
+        <a class="yekatit-link" href="{{ issue.pdf | escape }}" target="_blank" rel="noopener"
+          aria-label="Open the {{ issue.date | escape }} issue PDF in a new tab">
+          <div class="yekatit-cover">
+            <img src="{{ cover_path | relative_url }}" alt="" loading="lazy" decoding="async"
+              width="{{ issue.width }}" height="{{ issue.height }}">
+            <div class="yekatit-hover" aria-hidden="true">{{ issue.summary | escape }}</div>
+          </div>
+          <time datetime="{{ issue.id }}">{{ issue.date }}</time>
+          <span class="yekatit-volume">Vol. {{ issue.volume }}, no. {{ issue.number }}</span>
+        </a>
+        <details class="yekatit-summary">
+          <summary>Issue summary</summary>
+          <p>{{ issue.summary | escape }}</p>
+        </details>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <p class="yekatit-credit">Catalogue and OCR by Yiyang Chen.</p>
+</section>
+
+<style>
+  .yekatit-collection > p {
+    max-width: 68ch;
+  }
+
+  .yekatit-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.8rem;
+    margin: 1.65rem 0 1.15rem;
+  }
+
+  .yekatit-filter[hidden],
+  .yekatit-issue[hidden] {
+    display: none;
+  }
+
+  .yekatit-filter label {
+    margin: 0;
+  }
+
+  .yekatit-filter select {
+    padding: 0.32rem 0.55rem;
+    color: var(--global-text-color);
+    background: var(--global-bg-color);
+    border: 1px solid var(--global-text-color-light);
+    border-radius: 4px;
+  }
+
+  .yekatit-filter span,
+  .yekatit-volume,
+  .yekatit-credit {
+    color: var(--global-text-color-light);
+    font-size: 0.875rem;
+  }
+
+  .yekatit-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.65rem 1rem;
+    padding: 0;
+    margin: 1rem 0 2rem;
+    list-style: none;
+  }
+
+  .yekatit-issue {
+    min-width: 0;
+    scroll-margin-top: 5rem;
+  }
+
+  .yekatit-link {
+    display: block;
+    color: var(--global-text-color);
+    text-decoration: none;
+  }
+
+  .yekatit-cover {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #e8e2d7;
+    border: 1px solid rgb(60 45 25 / 16%);
+    border-radius: 3px;
+  }
+
+  .yekatit-cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .yekatit-link time {
+    display: block;
+    margin-top: 0.5rem;
+    font-weight: 650;
+  }
+
+  .yekatit-volume {
+    display: block;
+  }
+
+  .yekatit-hover {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 0.68rem;
+    visibility: hidden;
+    color: #fff;
+    background: rgb(24 20 17 / 96%);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .yekatit-link:focus-visible .yekatit-hover {
+    visibility: visible;
+  }
+
+  @media (hover: hover) {
+    .yekatit-link:hover .yekatit-hover {
+      visibility: visible;
+    }
+  }
+
+  .yekatit-summary summary {
+    width: fit-content;
+    padding: 0.22rem 0;
+    cursor: pointer;
+    font-size: 0.875rem;
+  }
+
+  .yekatit-summary p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .yekatit-collection :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 760px) {
+    .yekatit-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 530px) {
+    .yekatit-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const year = document.getElementById("yekatit-year");
+    const count = document.getElementById("yekatit-count");
+    const issues = [...document.querySelectorAll(".yekatit-issue")];
+    year.value = "";
+    year.parentElement.hidden = false;
+
+    year.addEventListener("change", () => {
+      let visible = 0;
+      for (const issue of issues) {
+        issue.hidden = year.value !== "" && issue.dataset.year !== year.value;
+        visible += Number(!issue.hidden);
+      }
+      count.textContent = `${visible} ${visible === 1 ? "issue" : "issues"}`;
+    });
+  })();
+</script>

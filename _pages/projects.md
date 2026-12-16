@@ -21,6 +21,8 @@ I examine how members of the Communist Party Marxist Kenya reconcile their Maois
 
 I indexed 22 issues of *Yekatit*, an English-language Ethiopian quarterly. I used ABBYY to make the scans searchable and manually adjusted the text regions so the software would preserve the reading order on three-column pages. I shared the collection with doctoral students in African studies and with students of Amharic at Beijing Foreign Studies University.
 
+[Browse the Yekatit collection]({{ '/archives/yekatit/' | relative_url }})
+
 ## Political Parties in Kenya
 
 *Research assistant, Country and Area Studies Academy, BFSU · Jul 2026–present*
