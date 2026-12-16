@@ -6,6 +6,8 @@ nav: true
 nav_order: 3
 ---
 
+<p><a class="btn btn-outline-primary" href="{{ '/assets/pdf/Yiyang-Chen-CV.pdf' | relative_url }}" download="Yiyang-Chen-CV.pdf"><i class="fa-solid fa-download" aria-hidden="true"></i> Download CV (PDF)</a></p>
+
 ## Education
 
 **Beijing Foreign Studies University** · Beijing, China  
