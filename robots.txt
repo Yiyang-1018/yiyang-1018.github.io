@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://yiyang-1018.github.io/yiyangchen.github.io/sitemap.xml
+Sitemap: https://yiyang-1018.github.io/sitemap.xml
