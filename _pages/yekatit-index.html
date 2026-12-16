@@ -91,6 +91,12 @@ nav: false
 .yekatit-index .index-byline {display:block; color:var(--global-text-color-light); font-size:.8rem; margin-top:.15rem;}
 .yekatit-index .index-table .index-page {text-align:right; width:4rem; white-space:nowrap;}
 .yekatit-index summary:focus-visible,.yekatit-index button:focus-visible {outline:2px solid currentColor; outline-offset:-3px;}
+
+/* Explicitly hide the article panels when collapsed, independently of theme styles. */
+.yekatit-index details.index-issue:not([open]) > .index-issue-body {display:none !important;}
+.yekatit-index details.index-issue[open] > .index-issue-body {display:block;}
+.yekatit-index details.index-issue > summary {display:flex !important;}
+.yekatit-index details.index-issue[hidden] {display:none !important;}
 </style>
 <script>
 (() => {
@@ -121,6 +127,8 @@ nav: false
     count.textContent = matches + (matches === 1 ? ' entry' : ' entries') + ' of ' + total;
     empty.hidden = matches !== 0;
   }
+  search.value = '';
+  year.value = '';
   search.parentElement.hidden = false;
   document.querySelector('.index-actions').hidden = false;
   search.addEventListener('input', filter);
@@ -132,5 +140,6 @@ nav: false
     for (const group of groups) group.open = false;
   });
   filter();
+  window.addEventListener('pageshow', event => { if (event.persisted) { search.value = ''; year.value = ''; filter(); } });
 })();
 </script>
