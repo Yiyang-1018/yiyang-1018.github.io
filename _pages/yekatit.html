@@ -1,34 +1,50 @@
 ---
 layout: page
 title: Yekatit
-description: A digital collection of Ethiopia’s English-language quarterly
+description: Socialist Ethiopia’s English-language quarterly
 permalink: /archives/yekatit/
 nav: true
 nav_order: 4
 ---
 
 {% assign issues = site.data.yekatit_issues %}
-{% assign years = issues | map: "year" | uniq %}
+{% assign years = (1980..1991) %}
+{% assign months = "03,06,09,12" | split: "," %}
+{% assign volumes = "III,IV,V,VI,VII,VIII,IX,X,XI,XII,XIII,XIV" | split: "," %}
 
 <section class="yekatit-collection" aria-label="Yekatit issue collection">
   <header class="yekatit-masthead">
     <h1 class="yekatit-masthead-title">
       <span class="yekatit-wordmark">
-        <img src="{{ '/assets/img/yekatit/1990-09.webp' | relative_url }}" alt="Quarterly Yekatit" width="420" height="595" decoding="async" fetchpriority="high">
+        <svg viewBox="0 0 248 146" role="img" aria-label="Quarterly Yekatit" xmlns="http://www.w3.org/2000/svg">
+          <rect width="248" height="146" rx="1" fill="#176487"/>
+          <rect x="6" y="6" width="236" height="134" fill="none" stroke="#f6efdc" stroke-width="2.5"/>
+          <rect x="12" y="12" width="224" height="122" fill="none" stroke="#f6efdc" stroke-width="1"/>
+          <text x="53" y="53" fill="#f6efdc" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="23" textLength="146" lengthAdjust="spacingAndGlyphs">QUARTERLY</text>
+          <g fill="none" stroke="#ff9691" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter">
+            <path d="M23 23 L36 69 L49 23 M36 69 V121"/>
+            <path d="M76 66 H58 V121 H76 M58 93 H73"/>
+            <path d="M88 66 V121 M109 66 L88 93 L109 121"/>
+            <path d="M120 121 L130 66 L140 121 M124 104 H136"/>
+            <path d="M151 66 H173 M162 66 V121"/>
+            <path d="M185 66 V121"/>
+            <path d="M201 23 H225 M213 23 V121"/>
+          </g>
+        </svg>
       </span>
     </h1>
     <div class="yekatit-masthead-text">
       <p class="yekatit-masthead-kicker">Digital archive</p>
-      <p class="yekatit-masthead-description">Ethiopia’s English-language quarterly</p>
+      <p class="yekatit-masthead-description">Socialist Ethiopia’s English-language quarterly</p>
       <p class="yekatit-masthead-meta">Addis Ababa &middot; June 1980 – June 1991 &middot; {{ issues.size }} issues</p>
     </div>
   </header>
   <p>
     Browse {{ issues.size }} digitised issues of <em>Quarterly Yekatit</em> from June 1980 to June 1991.
-    The issues follow Ethiopia’s rural literacy campaigns, constitutional debates and the change of government in 1991.
+    The issues follow Ethiopia’s rural literacy campaigns, constitutional debates and the transition to a new government in June 1991.
   </p>
   <p>
-    Select a cover to open the issue PDF. Hover over a cover or open <strong>Issue summary</strong> for a short introduction.
+    Select a cover to open the issue PDF. Hover over a cover or open <strong>Issue summary</strong> for a short introduction. Question-mark covers indicate expected quarterly issues not yet held in this collection.
   </p>
 
   <div class="yekatit-filter" hidden>
@@ -39,13 +55,27 @@ nav_order: 4
         <option value="{{ year }}">{{ year }}</option>
       {% endfor %}
     </select>
-    <span id="yekatit-count" role="status">{{ issues.size }} issues</span>
+    <span id="yekatit-count" role="status">{{ issues.size }} digitised issues</span>
   </div>
 
-  <ul class="yekatit-grid" role="list">
-    {% for issue in issues %}
+  {% for year in years %}
+    {% assign year_issues = issues | where: "year", year %}
+    {% assign expected = 4 %}
+    {% if year == 1991 %}{% assign expected = 2 %}{% endif %}
+    {% assign missing = expected | minus: year_issues.size %}
+    <section class="yekatit-year-group" data-year="{{ year }}" aria-labelledby="yekatit-heading-{{ year }}">
+      <div class="yekatit-year-heading">
+        <h2 id="yekatit-heading-{{ year }}">{{ year }}</h2>
+        <span>{{ year_issues.size }} available &middot; {{ missing }} not held</span>
+      </div>
+      <ul class="yekatit-grid" role="list">
+        {% for month in months %}
+          {% if year == 1991 and forloop.index > 2 %}{% continue %}{% endif %}
+          {% assign issue_id = year | append: "-" | append: month %}
+          {% assign issue = issues | where: "id", issue_id | first %}
+          {% if issue %}
       {% assign cover_path = '/assets/img/yekatit/' | append: issue.id | append: '.webp' %}
-      <li class="yekatit-issue" id="issue-{{ issue.id }}" data-year="{{ issue.year }}">
+      <li class="yekatit-issue" id="issue-{{ issue.id }}" data-status="available">
         <a class="yekatit-link" href="{{ issue.pdf | escape }}" target="_blank" rel="noopener"
           aria-label="Open the {{ issue.date | escape }} issue PDF in a new tab">
           <div class="yekatit-cover">
@@ -61,10 +91,36 @@ nav_order: 4
           <p>{{ issue.summary | escape }}</p>
         </details>
       </li>
-    {% endfor %}
-  </ul>
 
-  <p class="yekatit-credit">Catalogue and OCR by Yiyang Chen. Masthead reproduced from the September 1990 issue (Vol. XIV, no. 1).</p>
+          {% else %}
+            {% assign volume_index = year | minus: 1980 %}
+            {% if forloop.index > 2 %}{% assign volume_index = volume_index | plus: 1 %}{% endif %}
+            {% assign volume = volumes[volume_index] %}
+            {% case month %}
+              {% when "03" %}{% assign month_name = "March" %}{% assign number = 3 %}
+              {% when "06" %}{% assign month_name = "June" %}{% assign number = 4 %}
+              {% when "09" %}{% assign month_name = "September" %}{% assign number = 1 %}
+              {% when "12" %}{% assign month_name = "December" %}{% assign number = 2 %}
+            {% endcase %}
+            <li class="yekatit-issue yekatit-missing" id="issue-{{ issue_id }}" data-status="missing">
+              <div class="yekatit-cover yekatit-placeholder" aria-hidden="true">
+                <span class="yekatit-placeholder-brand">YEKATIT</span>
+                <span class="yekatit-question">?</span>
+                <span class="yekatit-placeholder-note">NOT HELD</span>
+              </div>
+              <time datetime="{{ issue_id }}">{{ month_name }} {{ year }}</time>
+              <span class="yekatit-volume">Vol. {{ volume }}, no. {{ number }} (expected)</span>
+              <span class="yekatit-missing-note">Not yet digitised in this collection</span>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+
+  <p class="yekatit-coverage-note">Coverage shown: March 1980–June 1991. Missing issue dates and numbering follow the observed quarterly publication pattern; their publication has not been individually verified. The catalogue does not assume publication after June 1991.</p>
+
+  <p class="yekatit-credit">Catalogue and OCR by Yiyang Chen. Vector masthead adapted from the September 1990 issue (Vol. XIV, no. 1).</p>
 </section>
 
 <style>
@@ -90,25 +146,15 @@ nav_order: 4
     line-height: 1;
   }
 
-  /* A non-destructive crop of the September 1990 cover, using the
-     original cover thumbnail (420 × 595 px); no redrawn lettering. */
   .yekatit-wordmark {
-    position: relative;
     display: block;
-    aspect-ratio: 134 / 85;
-    overflow: hidden;
-    isolation: isolate;
+    width: 100%;
   }
 
-  .yekatit-wordmark img {
-    position: absolute;
+  .yekatit-wordmark svg {
     display: block;
-    width: 313.432836%;
-    max-width: none;
+    width: 100%;
     height: auto;
-    left: -27.611940%;
-    top: -30.588235%;
-    border-radius: 0;
   }
 
   .yekatit-masthead-text {
@@ -162,7 +208,7 @@ nav_order: 4
   }
 
   .yekatit-filter[hidden],
-  .yekatit-issue[hidden] {
+  .yekatit-year-group[hidden] {
     display: none;
   }
 
@@ -183,6 +229,63 @@ nav_order: 4
   .yekatit-credit {
     color: var(--global-text-color-light);
     font-size: 0.875rem;
+  }
+
+  .yekatit-year-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--global-divider-color, #bbb);
+  }
+
+  .yekatit-year-heading h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 500;
+  }
+
+  .yekatit-year-heading span,
+  .yekatit-coverage-note {
+    color: var(--global-text-color-light);
+    font-size: 0.83rem;
+  }
+
+  .yekatit-placeholder {
+    background: #f0ebe1;
+    color: #716b60;
+    border: 1px dashed #a69e90;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9% 5%;
+  }
+
+  .yekatit-placeholder-brand {
+    font: 700 clamp(0.7rem, 1.6vw, 1rem)/1.2 Arial, sans-serif;
+    letter-spacing: 0.13em;
+    border-bottom: 1px solid #b3a899;
+    padding-bottom: 0.4em;
+  }
+
+  .yekatit-question {
+    font: 400 clamp(2.7rem, 7vw, 5rem)/1 Georgia, serif;
+  }
+
+  .yekatit-placeholder-note {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+  }
+
+  .yekatit-missing-note {
+    display: block;
+    color: var(--global-text-color-light);
+    font-size: 0.78rem;
+    margin-top: 0.3rem;
   }
 
   .yekatit-grid {
@@ -224,7 +327,8 @@ nav_order: 4
     object-fit: contain;
   }
 
-  .yekatit-link time {
+  .yekatit-link time,
+  .yekatit-missing time {
     display: block;
     margin-top: 0.5rem;
     font-weight: 650;
@@ -275,7 +379,7 @@ nav_order: 4
 
   @media (max-width: 760px) {
     .yekatit-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -290,17 +394,23 @@ nav_order: 4
   (() => {
     const year = document.getElementById("yekatit-year");
     const count = document.getElementById("yekatit-count");
-    const issues = [...document.querySelectorAll(".yekatit-issue")];
+    const groups = [...document.querySelectorAll(".yekatit-year-group")];
     year.value = "";
     year.parentElement.hidden = false;
 
-    year.addEventListener("change", () => {
-      let visible = 0;
-      for (const issue of issues) {
-        issue.hidden = year.value !== "" && issue.dataset.year !== year.value;
-        visible += Number(!issue.hidden);
+    function updateCollection() {
+      let available = 0;
+      let missing = 0;
+      for (const group of groups) {
+        group.hidden = year.value !== "" && group.dataset.year !== year.value;
+        if (!group.hidden) {
+          available += group.querySelectorAll('[data-status="available"]').length;
+          missing += group.querySelectorAll('[data-status="missing"]').length;
+        }
       }
-      count.textContent = `${visible} ${visible === 1 ? "issue" : "issues"}`;
-    });
+      count.textContent = available + " available · " + missing + " not held";
+    }
+    year.addEventListener("change", updateCollection);
+    updateCollection();
   })();
 </script>
