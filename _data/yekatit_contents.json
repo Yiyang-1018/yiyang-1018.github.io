@@ -85,8 +85,10 @@
       "page": 11
     },
     {
-      "title": "Comment",
-      "page": 16
+      "title": "The Red Star Campaign",
+      "page": 16,
+      "contents_heading": "Comment",
+      "author": "Teshome Adera"
     },
     {
       "title": "What’s National Literature?",
@@ -291,8 +293,10 @@
       "page": 17
     },
     {
-      "title": "Short Story",
-      "page": 21
+      "title": "Some Kill When Jilted",
+      "page": 21,
+      "contents_heading": "Short Story",
+      "author": "Getachew Zicke"
     },
     {
       "title": "The Easy Chair",
@@ -333,12 +337,14 @@
       "page": 17
     },
     {
-      "title": "A Veteran ‘Ambassador’",
-      "page": 23
+      "title": "It is EAL all the Way",
+      "page": 23,
+      "contents_heading": "A Veteran ‘Ambassador’"
     },
     {
       "title": "Towards Greater Electrification",
-      "page": 19
+      "page": 19,
+      "author": "Rashad Awkasho"
     },
     {
       "title": "A Tale of a Tub",
@@ -347,8 +353,9 @@
   ],
   "1986-12": [
     {
-      "title": "Comment",
-      "page": 2
+      "title": "A Job Well Done",
+      "page": 2,
+      "contents_heading": "Comment"
     },
     {
       "title": "National Military Service",
@@ -381,8 +388,9 @@
   ],
   "1987-03": [
     {
-      "title": "Comment",
-      "page": 2
+      "title": "Dawn of a New Era",
+      "page": 2,
+      "contents_heading": "Comment"
     },
     {
       "title": "The PDRE Constitution",
@@ -411,8 +419,9 @@
   ],
   "1987-12": [
     {
-      "title": "Comment",
-      "page": 2
+      "title": "The Fight against Famine",
+      "page": 2,
+      "contents_heading": "Comment"
     },
     {
       "title": "Shengo Begins Session",
@@ -449,8 +458,9 @@
   ],
   "1988-09": [
     {
-      "title": "Comment",
-      "page": 2
+      "title": "Peace and Progress",
+      "page": 2,
+      "contents_heading": "Comment"
     },
     {
       "title": "National Shengo Meets",
@@ -491,8 +501,9 @@
   ],
   "1988-12": [
     {
-      "title": "Comment",
-      "page": 2
+      "title": "Forward Ever!",
+      "page": 2,
+      "contents_heading": "Comment"
     },
     {
       "title": "Laying a New Foundation",
@@ -529,8 +540,9 @@
   ],
   "1989-12": [
     {
-      "title": "Comment",
-      "page": 2
+      "title": "Fabric of Unity",
+      "page": 2,
+      "contents_heading": "Comment"
     },
     {
       "title": "Addressing Nation",
@@ -567,8 +579,9 @@
   ],
   "1990-03": [
     {
-      "title": "Comment",
-      "page": 2
+      "title": "Peace and Progress",
+      "page": 2,
+      "contents_heading": "Comment"
     },
     {
       "title": "Preliminary Talks",
@@ -601,8 +614,9 @@
   ],
   "1990-09": [
     {
-      "title": "Comment",
-      "page": 2
+      "title": "In Defence of Unity",
+      "page": 2,
+      "contents_heading": "Comment"
     },
     {
       "title": "Victory to Victory",
@@ -643,8 +657,9 @@
   ],
   "1990-12": [
     {
-      "title": "Comment",
-      "page": 2
+      "title": "Down the Drain",
+      "page": 2,
+      "contents_heading": "Comment"
     },
     {
       "title": "Revolution Day",
@@ -681,8 +696,9 @@
   ],
   "1991-03": [
     {
-      "title": "Comment",
-      "page": 2
+      "title": "Unity Is Strength",
+      "page": 2,
+      "contents_heading": "Comment"
     },
     {
       "title": "Feeling the Pulse",
@@ -719,8 +735,10 @@
   ],
   "1991-06": [
     {
-      "title": "View Point",
-      "page": 2
+      "title": "Waging War against Want",
+      "page": 2,
+      "contents_heading": "View Point",
+      "author": "Shuba Leka"
     },
     {
       "title": "End of an Era",
@@ -751,8 +769,10 @@
       "page": 30
     },
     {
-      "title": "Short Story",
-      "page": 31
+      "title": "Wingless Flight",
+      "page": 31,
+      "contents_heading": "Short Story",
+      "author": "Getachew Zicke"
     }
   ]
 }
