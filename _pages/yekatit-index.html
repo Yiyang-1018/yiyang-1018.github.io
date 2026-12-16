@@ -1,0 +1,90 @@
+---
+layout: page
+title: Yekatit Article Index
+description: Search the printed contents of all digitised issues of Quarterly Yekatit.
+permalink: /archives/yekatit/index/
+nav: false
+---
+
+{% assign issues = site.data.yekatit_issues %}
+{% assign toc = site.data.yekatit_contents %}
+{% assign total = 0 %}
+{% for issue in issues %}{% assign entries = toc[issue.id] %}{% assign total = total | plus: entries.size %}{% endfor %}
+
+<div class="yekatit-index">
+  <p><a href="{{ '/archives/yekatit/' | relative_url }}">&larr; Back to the digital archive</a></p>
+  <p>Search {{ total }} entries transcribed from the printed tables of contents of {{ issues.size }} issues. Page numbers refer to the printed journal, and titles follow the contents headings rather than necessarily the full article titles.</p>
+  <div class="index-controls" hidden>
+    <label for="article-search">Search titles</label>
+    <input id="article-search" type="search" placeholder="e.g. literature, OAU, constitution" autocomplete="off">
+    <label for="article-year">Year</label>
+    <select id="article-year">
+      <option value="">All years</option>
+      {% assign years = issues | map: 'year' | uniq %}
+      {% for year in years %}<option value="{{ year }}">{{ year }}</option>{% endfor %}
+    </select>
+    <span id="article-count" role="status">{{ total }} entries</span>
+  </div>
+  <div class="index-table-wrap">
+    <table class="index-table">
+      <thead><tr><th scope="col">Contents heading</th><th scope="col">Issue</th><th scope="col">Page</th><th scope="col">Read</th></tr></thead>
+      <tbody>
+        {% for issue in issues %}
+          {% assign entries = toc[issue.id] %}
+          {% for entry in entries %}
+          <tr data-year="{{ issue.year }}" data-title="{{ entry.title | escape }}">
+            <td>{{ entry.title | escape }}</td>
+            <td><a href="{{ '/archives/yekatit/' | relative_url }}#issue-{{ issue.id }}">{{ issue.date }}</a><span class="index-volume">Vol. {{ issue.volume }}, no. {{ issue.number }}</span></td>
+            <td class="index-page">{{ entry.page }}</td>
+            <td><a href="{{ issue.pdf | escape }}" target="_blank" rel="noopener" aria-label="Open {{ issue.date | escape }} issue PDF">PDF</a></td>
+          </tr>
+          {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+    <p id="index-empty" hidden>No matching entries.</p>
+  </div>
+  <p class="index-credit">Catalogue and OCR by Yiyang Chen.</p>
+</div>
+
+<style>
+.yekatit-index .index-controls {display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .75rem; margin:1.5rem 0;}
+.yekatit-index .index-controls[hidden], .yekatit-index [hidden] {display:none!important;}
+.yekatit-index input, .yekatit-index select {padding:.45rem .6rem; min-width:0; color:var(--global-text-color); background:var(--global-bg-color); border:1px solid var(--global-text-color-light); border-radius:4px;}
+.yekatit-index input {flex:1 1 220px;}
+.yekatit-index label {margin:0;}
+.yekatit-index .index-table {width:100%; border-collapse:collapse; font-size:.92rem;}
+.yekatit-index .index-table th, .yekatit-index .index-table td {padding:.65rem .5rem; border-bottom:1px solid var(--global-divider-color,#bbb); vertical-align:top; text-align:left;}
+.yekatit-index .index-table th {font-size:.82rem; font-weight:600;}
+.yekatit-index .index-page {font-variant-numeric:tabular-nums;}
+.yekatit-index .index-volume {display:block; color:var(--global-text-color-light); font-size:.78rem;}
+.yekatit-index .index-credit, .yekatit-index #article-count {font-size:.85rem; color:var(--global-text-color-light);}
+.yekatit-index .index-credit {margin-top:1.5rem;}
+@media(max-width:530px){.yekatit-index .index-table th,.yekatit-index .index-table td{padding:.5rem .25rem;font-size:.83rem;}}
+</style>
+<script>
+(() => {
+  const search = document.getElementById('article-search');
+  const year = document.getElementById('article-year');
+  const rows = [...document.querySelectorAll('.index-table tbody tr')];
+  const count = document.getElementById('article-count');
+  const empty = document.getElementById('index-empty');
+  const normalize = value => value.normalize('NFKD').toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[—–]/g, '-').trim();
+  function filter() {
+    const terms = normalize(search.value).split(/\s+/).filter(Boolean);
+    let matches = 0;
+    for (const row of rows) {
+      const title = normalize(row.dataset.title);
+      const visible = (!year.value || row.dataset.year === year.value) && terms.every(term => title.includes(term));
+      row.hidden = !visible;
+      if (visible) matches++;
+    }
+    count.textContent = matches + (matches === 1 ? ' entry' : ' entries') + ' of ' + rows.length;
+    empty.hidden = matches !== 0;
+  }
+  search.parentElement.hidden = false;
+  search.addEventListener('input', filter);
+  year.addEventListener('change', filter);
+  filter();
+})();
+</script>
