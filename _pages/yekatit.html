@@ -48,7 +48,13 @@ nav_order: 4
     Select a cover to open the issue PDF. Hover over a cover or open <strong>Issue summary</strong> for a short introduction. <span class="yekatit-missing-guide">Question-mark covers indicate expected quarterly issues not yet held in this collection.</span>
   </p>
 
-  <p class="yekatit-index-link"><a href="{{ '/archives/yekatit/index/' | relative_url }}">Search the article index &rarr;</a></p>
+  <div class="yekatit-index-link">
+    <a class="yekatit-index-button" href="{{ '/archives/yekatit/index/' | relative_url }}">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+      <span>Article Index</span><span aria-hidden="true">&rarr;</span>
+    </a>
+    <span class="yekatit-index-hint">Search the contents of all digitised issues.</span>
+  </div>
 
   <div class="yekatit-filter" hidden>
     <label for="yekatit-year">Publication year</label>
@@ -403,7 +409,37 @@ nav_order: 4
     font-size: 0.875rem;
   }
 
-  .yekatit-index-link a { font-weight: 600; }
+  .yekatit-index-link {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .65rem 1rem;
+    margin: 1.4rem 0 1.6rem;
+  }
+  .yekatit-index-link .yekatit-index-button {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .7rem 1.05rem;
+    border: 1px solid #176487;
+    border-radius: 5px;
+    background: #176487;
+    color: #fff !important;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .yekatit-index-link .yekatit-index-button:hover,
+  .yekatit-index-link .yekatit-index-button:focus-visible {
+    background: #104b66;
+    border-color: #104b66;
+    color: #fff !important;
+    text-decoration: none;
+  }
+  .yekatit-index-hint {
+    color: var(--global-text-color-light);
+    font-size: .88rem;
+  }
   .yekatit-toc ol {list-style:none; padding:0; margin:.35rem 0 .5rem;}
   .yekatit-toc li {display:flex; align-items:baseline; gap:.4rem; padding:.3rem 0; border-bottom:1px solid var(--global-divider-color,#bbb); font-size:.8rem; line-height:1.4;}
   .yekatit-toc li > span:first-child {flex:1; min-width:0; overflow-wrap:anywhere;}
