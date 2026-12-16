@@ -40,6 +40,11 @@ In progress
 **Country and Area Studies Academy, Beijing Foreign Studies University**  
 Research Assistant · Jul 2026–present
 
+- Conducted field interviews with Kenyan party leaders, activists and presidential candidates, and triangulated first-hand accounts with party documents and electoral records.
+- Compiled eight profiles of major political parties in Kenya for a commissioned research project.
+
 **Beijing Foreign Studies University Model United Nations Association (BFSUMUN)**  
-Deputy Secretary-General for Academic Affairs · Aug 2024–Jun 2025  
-Directed academic programming for two national Model UN conferences.
+Deputy Secretary-General for Academic Affairs · Aug 2024–Jun 2025
+
+- Directed academic delivery for two nationwide Model UN conferences (500+ participants), recruiting and coordinating 40+ domestic and international committee chairs and invited guests.
+- Standardised committee workflows and editorial procedures, and developed AI best-practice guidelines for Model UN.
