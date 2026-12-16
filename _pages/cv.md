@@ -30,39 +30,10 @@ Summer School on Climate Change and Adaptation · Jul 2026
 - **Mar 2026.** *“Simulating the ‘Unfinished Decolonisation’: Chinese Youth’s Perception and Construction of Western Sahara at Model United Nations.”* International University Congress on the Sahrawi Cause, Tindouf, Algeria.
 - **Nov 2024.** *“Opportunities and Challenges for China Arising from the Trump Administration’s Withdrawal from Multilateral Organisations: Cases of Climate and Human Rights.”* Fourth “Word & World” National Undergraduate Academic Forum, Renmin University of China, Beijing, China. Second Prize Paper Award.
 
-## Research Projects
+## Undergraduate Thesis
 
-**“Our Chairman Mao”: Negotiating China’s Socialist (Dis)Continuity and World Reordering among Kenyan Communists**  
-Undergraduate thesis · In progress  
-Examines how members of the Communist Party Marxist Kenya understand China’s socialist trajectory after 1978.
-
-***Yekatit* Digital Collection (1980–1991)**  
-Independent digital humanities project · 2026–present  
-Indexed 22 issues of the Ethiopian quarterly and used ABBYY to create searchable PDFs.
-
-**Political Parties in Kenya**  
-Research project, Country and Area Studies Academy, BFSU · Jul 2026–present  
-Compiled profiles of eight Kenyan political parties using interviews, party documents and electoral records.
-
-**Alliance of Sahel States (AES): Regional (Dis)Engagement**  
-Independent project and Diplomacy minor thesis · Nov 2025–present  
-Compares AES governments’ withdrawal from ECOWAS with their continued membership in the West African Economic and Monetary Union.
-
-**SWAPO’s Changing Conception of the State (1975–1989)**  
-Independent project · Aug–Oct 2026  
-Uses archival records from the University of Namibia and the University of Fort Hare to trace debates over SWAPO’s vision of the postcolonial state.
-
-**China’s Abstention Politics in the UN Security Council (2020–2025)**  
-Independent project · Dec 2025–May 2026  
-Analyses voting records and explanations of vote to examine China’s abstention practices.
-
-**Understanding and Disseminating the China–Africa Community with a Shared Future among University Students**  
-Team Lead, Beijing Undergraduate Innovation and Entrepreneurship Training Programme · Apr–Jun 2025  
-Led a quasi-experimental study of how university students understand the concept. The project was completed with merit.
-
-**Model United Nations and Secondary-School Students’ Understanding of Chinese Foreign Policy**  
-Team Lead, Challenge Cup Undergraduate Research Competition · Dec 2024–Mar 2025  
-Led a multi-school study using surveys and interviews. The project won second prize in the Beijing competition.
+**[“Our Chairman Mao”: Negotiating China’s Socialist (Dis)Continuity and World Reordering among Kenyan Communists]({{ '/research/' | relative_url }}#undergraduate-thesis)**  
+In progress
 
 ## Other Experience
 
