@@ -7,10 +7,11 @@ nav: false
 ---
 
 {% assign issues = site.data.yekatit_issues | sort: 'id' %}
+{% assign previews = site.data.yekatit_reader %}
 
 <section class="yekatit-reader" aria-label="Yekatit issue reader">
   <nav class="yekatit-reader-nav" aria-label="Yekatit archive navigation">
-    <a id="reader-back" href="{{ '/archives/yekatit/' | relative_url }}">&larr; Back to archive</a>
+    <a id="reader-back" href="{{ '/archives/yekatit/' | relative_url }}">← Back to archive</a>
     <a href="{{ '/archives/yekatit/index/' | relative_url }}">Article Index</a>
   </nav>
   <div class="yekatit-reader-tools">
@@ -18,19 +19,20 @@ nav: false
     <select id="reader-issue">
       <option value="">Choose an issue</option>
       {% for issue in issues %}
-        {% assign file_id = issue.pdf | split: '/d/' | last | split: '/' | first %}
-        <option value="{{ issue.id | escape }}" data-preview="https://drive.google.com/file/d/{{ file_id | escape }}/preview" data-original="{{ issue.pdf | escape }}">{{ issue.date }} · Vol. {{ issue.volume }}, no. {{ issue.number }}</option>
+        {% assign preview = previews | where: 'id', issue.id | first %}
+        <option value="{{ issue.id | escape }}" data-files="{{ preview.files | join: ',' | escape }}" data-size="{{ preview.bytes }}" data-pages="{{ preview.pages }}" data-original="{{ issue.pdf | escape }}">{{ issue.date }} · Vol. {{ issue.volume }}, no. {{ issue.number }}</option>
       {% endfor %}
     </select>
-    <a id="reader-original" hidden target="_blank" rel="noopener noreferrer">Open original PDF &nearr;</a>
+    <a id="reader-open" hidden target="_blank" rel="noopener">Open reading PDF ↗</a>
+    <a id="reader-original" hidden target="_blank" rel="noopener noreferrer">Original scan ↗</a>
   </div>
   <p id="reader-status" role="status">Choose an issue to begin reading.</p>
   <div class="yekatit-reader-frame" id="reader-frame-wrapper" hidden>
     <iframe id="reader-frame" title="Yekatit issue PDF" allowfullscreen></iframe>
   </div>
-  <p class="yekatit-reader-help" id="reader-help" hidden>If the embedded PDF does not load, use Open original PDF.</p>
+  <p class="yekatit-reader-help" id="reader-help" hidden>Reading copies are optimised for the web. Open the original scan for full-resolution pages, or open the reading PDF if the embedded viewer is unavailable.</p>
   <noscript>
-    <p>JavaScript is required for the embedded reader. Original PDFs:</p>
+    <p>Enable JavaScript for the on-site reader. Original scans:</p>
     <ul>
       {% for issue in issues %}
       <li><a href="{{ issue.pdf | escape }}">{{ issue.date }}</a></li>
@@ -61,37 +63,79 @@ nav: false
   const frame = document.getElementById('reader-frame');
   const wrapper = document.getElementById('reader-frame-wrapper');
   const original = document.getElementById('reader-original');
+  const open = document.getElementById('reader-open');
   const status = document.getElementById('reader-status');
   const help = document.getElementById('reader-help');
   const back = document.getElementById('reader-back');
   const archiveUrl = back.getAttribute('href');
+  const fileBase = {{ '/assets/pdf/yekatit/' | relative_url | jsonify }};
+  let request = null;
+  let objectUrl = null;
 
-  function loadIssue(id, updateUrl) {
-    const option = [...select.options].find(item => item.value === id && item.dataset.preview);
-    if (!option) {
-      select.value = '';
-      frame.removeAttribute('src');
-      wrapper.hidden = original.hidden = help.hidden = true;
-      original.removeAttribute('href');
-      back.href = archiveUrl;
-      status.textContent = id ? 'This issue is not available. Please choose another issue.' : 'Choose an issue to begin reading.';
-    } else {
-      select.value = option.value;
-      frame.title = 'Yekatit — ' + option.textContent.trim();
-      if (frame.getAttribute('src') !== option.dataset.preview) frame.src = option.dataset.preview;
-      original.href = option.dataset.original;
-      back.href = archiveUrl + '#issue-' + option.value;
-      status.textContent = option.textContent.trim();
-      wrapper.hidden = original.hidden = help.hidden = false;
-    }
+  function clearReader() {
+    frame.removeAttribute('src');
+    open.removeAttribute('href');
+    open.hidden = wrapper.hidden = true;
+    if (request) request.abort();
+    request = null;
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+  }
+
+  function showPdf(url, option) {
+    frame.title = 'Yekatit — ' + option.textContent.trim();
+    frame.src = url;
+    open.href = url;
+    open.hidden = wrapper.hidden = help.hidden = false;
+    status.textContent = option.dataset.pages + ' pages · ' + (Number(option.dataset.size) / 1000000).toFixed(1) + ' MB';
+  }
+
+  async function loadIssue(id, updateUrl) {
+    clearReader();
+    const option = [...select.options].find(item => item.value === id && item.dataset.files);
+    back.href = archiveUrl;
+    original.hidden = help.hidden = true;
+    original.removeAttribute('href');
+    select.value = option ? option.value : '';
     if (updateUrl) {
       const url = new URL(window.location.href);
       if (option) url.searchParams.set('issue', option.value);
       else url.searchParams.delete('issue');
       window.history.replaceState(null, '', url);
     }
+    if (!option) {
+      status.textContent = id ? 'This issue is not available. Please choose another issue.' : 'Choose an issue to begin reading.';
+      return;
+    }
+    original.href = option.dataset.original;
+    original.hidden = false;
+    back.href = archiveUrl + '#issue-' + option.value;
+    const files = option.dataset.files.split(',');
+    const urls = files.map(name => fileBase + encodeURIComponent(name));
+    if (urls.length === 1) {
+      showPdf(urls[0], option);
+      return;
+    }
+    const active = new AbortController();
+    request = active;
+    status.textContent = 'Loading ' + (Number(option.dataset.size) / 1000000).toFixed(1) + ' MB reading copy…';
+    try {
+      const chunks = await Promise.all(urls.map(async url => {
+        const response = await fetch(url, { signal: active.signal });
+        if (!response.ok) throw new Error('PDF file unavailable');
+        return response.arrayBuffer();
+      }));
+      if (request !== active || active.signal.aborted) return;
+      const pdf = new Blob(chunks, { type: 'application/pdf' });
+      if (pdf.size !== Number(option.dataset.size)) throw new Error('Incomplete PDF response');
+      objectUrl = URL.createObjectURL(pdf);
+      showPdf(objectUrl, option);
+    } catch (error) {
+      if (active.signal.aborted || request !== active) return;
+      status.textContent = 'The reading copy could not be loaded. Please choose the issue again or open the original scan.';
+      help.hidden = false;
+    }
   }
-
   select.addEventListener('change', () => loadIssue(select.value, true));
   loadIssue(new URLSearchParams(window.location.search).get('issue'), false);
 })();
