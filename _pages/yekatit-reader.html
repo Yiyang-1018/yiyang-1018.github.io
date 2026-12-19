@@ -1,0 +1,98 @@
+---
+layout: page
+title: Yekatit Reader
+description: Read digitised issues of Quarterly Yekatit.
+permalink: /archives/yekatit/reader/
+nav: false
+---
+
+{% assign issues = site.data.yekatit_issues | sort: 'id' %}
+
+<section class="yekatit-reader" aria-label="Yekatit issue reader">
+  <nav class="yekatit-reader-nav" aria-label="Yekatit archive navigation">
+    <a id="reader-back" href="{{ '/archives/yekatit/' | relative_url }}">&larr; Back to archive</a>
+    <a href="{{ '/archives/yekatit/index/' | relative_url }}">Article Index</a>
+  </nav>
+  <div class="yekatit-reader-tools">
+    <label for="reader-issue">Issue</label>
+    <select id="reader-issue">
+      <option value="">Choose an issue</option>
+      {% for issue in issues %}
+        {% assign file_id = issue.pdf | split: '/d/' | last | split: '/' | first %}
+        <option value="{{ issue.id | escape }}" data-preview="https://drive.google.com/file/d/{{ file_id | escape }}/preview" data-original="{{ issue.pdf | escape }}">{{ issue.date }} · Vol. {{ issue.volume }}, no. {{ issue.number }}</option>
+      {% endfor %}
+    </select>
+    <a id="reader-original" hidden target="_blank" rel="noopener noreferrer">Open original PDF &nearr;</a>
+  </div>
+  <p id="reader-status" role="status">Choose an issue to begin reading.</p>
+  <div class="yekatit-reader-frame" id="reader-frame-wrapper" hidden>
+    <iframe id="reader-frame" title="Yekatit issue PDF" allowfullscreen></iframe>
+  </div>
+  <p class="yekatit-reader-help" id="reader-help" hidden>If the embedded PDF does not load, use Open original PDF.</p>
+  <noscript>
+    <p>JavaScript is required for the embedded reader. Original PDFs:</p>
+    <ul>
+      {% for issue in issues %}
+      <li><a href="{{ issue.pdf | escape }}">{{ issue.date }}</a></li>
+      {% endfor %}
+    </ul>
+  </noscript>
+</section>
+
+<style>
+  .yekatit-reader { min-width: 0; }
+  .yekatit-reader [hidden] { display: none !important; }
+  .yekatit-reader-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; margin: 0 0 1.2rem; }
+  .yekatit-reader-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-bottom: .65rem; }
+  .yekatit-reader-tools label { margin: 0; }
+  .yekatit-reader-tools select { flex: 1 1 230px; min-width: 0; max-width: 100%; color: var(--global-text-color); background: var(--global-bg-color); border: 1px solid var(--global-divider-color,#bbb); border-radius: 4px; padding: .45rem .6rem; }
+  #reader-status, .yekatit-reader-help { font-size: .85rem; color: var(--global-text-color-light); margin: .5rem 0; }
+  .yekatit-reader-frame { position: relative; width: min(1100px, calc(100vw - 2rem)); max-width: none; left: 50%; transform: translateX(-50%); margin: .75rem 0; border: 1px solid var(--global-divider-color,#bbb); border-radius: 5px; overflow: hidden; background: #ededed; }
+  .yekatit-reader-frame iframe { display: block; border: 0; width: 100%; height: 78vh; height: 78dvh; min-height: 360px; }
+  @media (max-width: 530px) {
+    .yekatit-reader-frame { width: 100%; left: auto; transform: none; }
+    .yekatit-reader-frame iframe { height: 70vh; height: 70dvh; min-height: 300px; }
+  }
+</style>
+
+<script>
+(() => {
+  const select = document.getElementById('reader-issue');
+  const frame = document.getElementById('reader-frame');
+  const wrapper = document.getElementById('reader-frame-wrapper');
+  const original = document.getElementById('reader-original');
+  const status = document.getElementById('reader-status');
+  const help = document.getElementById('reader-help');
+  const back = document.getElementById('reader-back');
+  const archiveUrl = back.getAttribute('href');
+
+  function loadIssue(id, updateUrl) {
+    const option = [...select.options].find(item => item.value === id && item.dataset.preview);
+    if (!option) {
+      select.value = '';
+      frame.removeAttribute('src');
+      wrapper.hidden = original.hidden = help.hidden = true;
+      original.removeAttribute('href');
+      back.href = archiveUrl;
+      status.textContent = id ? 'This issue is not available. Please choose another issue.' : 'Choose an issue to begin reading.';
+    } else {
+      select.value = option.value;
+      frame.title = 'Yekatit — ' + option.textContent.trim();
+      if (frame.getAttribute('src') !== option.dataset.preview) frame.src = option.dataset.preview;
+      original.href = option.dataset.original;
+      back.href = archiveUrl + '#issue-' + option.value;
+      status.textContent = option.textContent.trim();
+      wrapper.hidden = original.hidden = help.hidden = false;
+    }
+    if (updateUrl) {
+      const url = new URL(window.location.href);
+      if (option) url.searchParams.set('issue', option.value);
+      else url.searchParams.delete('issue');
+      window.history.replaceState(null, '', url);
+    }
+  }
+
+  select.addEventListener('change', () => loadIssue(select.value, true));
+  loadIssue(new URLSearchParams(window.location.search).get('issue'), false);
+})();
+</script>
