@@ -28,9 +28,23 @@ nav: false
   </div>
   <p id="reader-status" role="status">Choose an issue to begin reading.</p>
   <div class="yekatit-reader-frame" id="reader-frame-wrapper" hidden>
-    <iframe id="reader-frame" title="Yekatit issue PDF" allowfullscreen></iframe>
+    <div class="yekatit-page-tools" aria-label="Page controls">
+      <button type="button" id="reader-prev" aria-label="Previous page">← Previous</button>
+      <label for="reader-page">Page</label>
+      <input type="number" id="reader-page" min="1" value="1" inputmode="numeric" aria-label="Page number">
+      <span id="reader-total"></span>
+      <button type="button" id="reader-next" aria-label="Next page">Next →</button>
+      <label for="reader-zoom">Zoom</label>
+      <select id="reader-zoom"><option value="1">Fit width</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select>
+    </div>
+    <div id="reader-stage" class="yekatit-reader-stage" tabindex="0" aria-label="Scanned magazine page"></div>
+    <div class="yekatit-page-tools yekatit-page-bottom">
+      <button type="button" id="reader-prev-bottom">← Previous</button>
+      <span id="reader-page-bottom"></span>
+      <button type="button" id="reader-next-bottom">Next →</button>
+    </div>
   </div>
-  <p class="yekatit-reader-help" id="reader-help" hidden>Reading copies are optimised for the web. Open the original scan for full-resolution pages, or open the reading PDF if the embedded viewer is unavailable.</p>
+  <p class="yekatit-reader-help" id="reader-help" hidden>Reading copies are optimised for the web. Open the original scan for full-resolution pages, or open the reading PDF in a separate tab.</p>
   <noscript>
     <p>Enable JavaScript for the on-site reader. Original scans:</p>
     <ul>
@@ -50,48 +64,106 @@ nav: false
   .yekatit-reader-tools select { flex: 1 1 230px; min-width: 0; max-width: 100%; color: var(--global-text-color); background: var(--global-bg-color); border: 1px solid var(--global-divider-color,#bbb); border-radius: 4px; padding: .45rem .6rem; }
   #reader-status, .yekatit-reader-help { font-size: .85rem; color: var(--global-text-color-light); margin: .5rem 0; }
   .yekatit-reader-frame { position: relative; width: min(1100px, calc(100vw - 2rem)); max-width: none; left: 50%; transform: translateX(-50%); margin: .75rem 0; border: 1px solid var(--global-divider-color,#bbb); border-radius: 5px; overflow: hidden; background: #ededed; }
-  .yekatit-reader-frame iframe { display: block; border: 0; width: 100%; height: 78vh; height: 78dvh; min-height: 360px; }
+  .yekatit-page-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .45rem; padding: .65rem; background: var(--global-bg-color); color: var(--global-text-color); }
+  .yekatit-page-tools label { margin: 0; font-size: .85rem; }
+  .yekatit-page-tools button, .yekatit-page-tools input, .yekatit-page-tools select { padding: .4rem .55rem; min-height: 36px; border: 1px solid var(--global-divider-color,#bbb); border-radius: 4px; color: var(--global-text-color); background: var(--global-bg-color); font: inherit; font-size: .85rem; }
+  .yekatit-page-tools button:disabled { opacity: .45; cursor: default; }
+  #reader-page { width: 4.1rem; }
+  .yekatit-reader-stage { overflow: auto; padding: 10px; background: #ededed; width: 100%; }
+  .yekatit-reader-stage canvas { display: block; margin: 0 auto; max-width: none; height: auto; background: white; box-shadow: 0 1px 5px #0003; }
+  .yekatit-page-bottom { border-top: 1px solid var(--global-divider-color,#bbb); }
   @media (max-width: 530px) {
     .yekatit-reader-frame { width: 100%; left: auto; transform: none; }
-    .yekatit-reader-frame iframe { height: 70vh; height: 70dvh; min-height: 300px; }
+    .yekatit-page-tools { gap: .32rem; padding: .5rem .25rem; }
+    .yekatit-reader-stage { padding: 4px; }
   }
 </style>
 
 <script>
 (() => {
-  const select = document.getElementById('reader-issue');
-  const frame = document.getElementById('reader-frame');
-  const wrapper = document.getElementById('reader-frame-wrapper');
-  const original = document.getElementById('reader-original');
-  const open = document.getElementById('reader-open');
-  const status = document.getElementById('reader-status');
-  const help = document.getElementById('reader-help');
-  const back = document.getElementById('reader-back');
+  const $ = id => document.getElementById(id);
+  const select = $('reader-issue'), wrapper = $('reader-frame-wrapper'), stage = $('reader-stage');
+  const original = $('reader-original'), open = $('reader-open'), status = $('reader-status');
+  const help = $('reader-help'), back = $('reader-back');
+  const pageInput = $('reader-page'), total = $('reader-total'), zoom = $('reader-zoom');
+  const prev = $('reader-prev'), next = $('reader-next'), prevBottom = $('reader-prev-bottom'), nextBottom = $('reader-next-bottom');
   const archiveUrl = back.getAttribute('href');
   const fileBase = {{ '/assets/pdf/yekatit/' | relative_url | jsonify }};
-  let request = null;
-  let objectUrl = null;
+  const jsBase = new URL(fileBase + 'pdfjs/', document.baseURI).href;
+  let library, request, loadingTask, documentPdf, renderTask, objectUrl, currentOption;
+  let generation = 0, renderSequence = 0, currentPage = 1;
+  let resizeTimer;
 
-  function clearReader() {
-    frame.removeAttribute('src');
-    open.removeAttribute('href');
-    open.hidden = wrapper.hidden = true;
-    if (request) request.abort();
-    request = null;
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-    objectUrl = null;
+  function cancelRender() {
+    renderSequence++;
+    if (renderTask) { renderTask.cancel(); renderTask = null; }
   }
 
-  function showPdf(url, option) {
-    frame.title = 'Yekatit — ' + option.textContent.trim();
-    frame.src = url;
-    open.href = url;
-    open.hidden = wrapper.hidden = help.hidden = false;
-    status.textContent = option.dataset.pages + ' pages · ' + (Number(option.dataset.size) / 1000000).toFixed(1) + ' MB';
+  function clearReader() {
+    generation++;
+    cancelRender();
+    if (request) request.abort();
+    if (loadingTask) loadingTask.destroy().catch(() => {});
+    request = loadingTask = documentPdf = currentOption = null;
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+    stage.replaceChildren();
+    open.removeAttribute('href');
+    open.hidden = wrapper.hidden = true;
+  }
+
+  function updateControls() {
+    if (!documentPdf) return;
+    pageInput.value = currentPage;
+    pageInput.max = documentPdf.numPages;
+    total.textContent = '/ ' + documentPdf.numPages;
+    $('reader-page-bottom').textContent = 'Page ' + currentPage + ' of ' + documentPdf.numPages;
+    prev.disabled = prevBottom.disabled = currentPage <= 1;
+    next.disabled = nextBottom.disabled = currentPage >= documentPdf.numPages;
+  }
+
+  async function showPage(pageNumber) {
+    if (!documentPdf) return;
+    const activeDocument = documentPdf;
+    const activeGeneration = generation;
+    currentPage = Math.min(activeDocument.numPages, Math.max(1, Math.trunc(Number(pageNumber) || 1)));
+    const pageNumberToRender = currentPage;
+    cancelRender();
+    const sequence = renderSequence;
+    updateControls();
+    status.textContent = 'Rendering page ' + pageNumberToRender + '…';
+    try {
+      const page = await activeDocument.getPage(pageNumberToRender);
+      if (generation !== activeGeneration || sequence !== renderSequence) return;
+      const unscaled = page.getViewport({ scale: 1 });
+      const style = getComputedStyle(stage);
+      const available = Math.max(150, stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+      const cssScale = available / unscaled.width * Number(zoom.value);
+      const pixels = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(12000000 / (unscaled.width * unscaled.height * cssScale * cssScale)));
+      const viewport = page.getViewport({ scale: cssScale * pixels });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(viewport.width));
+      canvas.height = Math.max(1, Math.round(viewport.height));
+      canvas.style.width = Math.round(unscaled.width * cssScale) + 'px';
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', 'Yekatit — ' + currentOption.textContent.trim() + ', page ' + pageNumberToRender);
+      const task = page.render({ canvas, viewport });
+      renderTask = task;
+      await task.promise;
+      if (generation !== activeGeneration || sequence !== renderSequence) return;
+      renderTask = null;
+      stage.replaceChildren(canvas);
+      status.textContent = 'Page ' + pageNumberToRender + ' of ' + activeDocument.numPages + ' · ' + (Number(currentOption.dataset.size) / 1000000).toFixed(1) + ' MB';
+    } catch (error) {
+      if (generation !== activeGeneration || sequence !== renderSequence || error.name === 'RenderingCancelledException') return;
+      status.textContent = 'This page could not be displayed. Try another page or open the reading PDF.';
+      console.error('Yekatit page render:', error);
+    }
   }
 
   async function loadIssue(id, updateUrl) {
     clearReader();
+    const activeGeneration = generation;
     const option = [...select.options].find(item => item.value === id && item.dataset.files);
     back.href = archiveUrl;
     original.hidden = help.hidden = true;
@@ -107,14 +179,14 @@ nav: false
       status.textContent = id ? 'This issue is not available. Please choose another issue.' : 'Choose an issue to begin reading.';
       return;
     }
+    currentOption = option;
     original.href = option.dataset.original;
-    original.hidden = false;
+    original.hidden = help.hidden = false;
     back.href = archiveUrl + '#issue-' + option.value;
-    const files = option.dataset.files.split(',');
-    const urls = files.map(name => fileBase + encodeURIComponent(name));
+    const urls = option.dataset.files.split(',').map(name => fileBase + encodeURIComponent(name));
     if (urls.length === 1) {
-      showPdf(urls[0], option);
-      return;
+      open.href = urls[0];
+      open.hidden = false;
     }
     const active = new AbortController();
     request = active;
@@ -122,20 +194,58 @@ nav: false
     try {
       const chunks = await Promise.all(urls.map(async url => {
         const response = await fetch(url, { signal: active.signal });
-        if (!response.ok) throw new Error('PDF file unavailable');
+        if (!response.ok) throw new Error('PDF file unavailable: ' + response.status);
         return response.arrayBuffer();
       }));
-      if (request !== active || active.signal.aborted) return;
-      const pdf = new Blob(chunks, { type: 'application/pdf' });
-      if (pdf.size !== Number(option.dataset.size)) throw new Error('Incomplete PDF response');
-      objectUrl = URL.createObjectURL(pdf);
-      showPdf(objectUrl, option);
+      if (generation !== activeGeneration || active.signal.aborted) return;
+      const blob = new Blob(chunks, { type: 'application/pdf' });
+      if (blob.size !== Number(option.dataset.size)) throw new Error('Incomplete PDF response');
+      if (urls.length > 1) {
+        objectUrl = URL.createObjectURL(blob);
+        open.href = objectUrl;
+        open.hidden = false;
+      }
+      status.textContent = 'Preparing pages…';
+      if (!library) library = import(jsBase + 'pdf.min.js').catch(error => { library = null; throw error; });
+      const pdfjs = await library;
+      if (generation !== activeGeneration) return;
+      pdfjs.GlobalWorkerOptions.workerSrc = jsBase + 'pdf.worker.min.js';
+      const data = new Uint8Array(await blob.arrayBuffer());
+      if (generation !== activeGeneration) return;
+      const task = pdfjs.getDocument({
+        data, wasmUrl: jsBase + 'wasm/', standardFontDataUrl: jsBase + 'standard_fonts/',
+        iccUrl: jsBase + 'iccs/', useSystemFonts: true, isEvalSupported: false
+      });
+      loadingTask = task;
+      const loaded = await task.promise;
+      if (generation !== activeGeneration) return;
+      documentPdf = loaded;
+      currentPage = 1;
+      zoom.value = '1';
+      wrapper.hidden = false;
+      await showPage(1);
     } catch (error) {
-      if (active.signal.aborted || request !== active) return;
-      status.textContent = 'The reading copy could not be loaded. Please choose the issue again or open the original scan.';
-      help.hidden = false;
+      if (generation !== activeGeneration || active.signal.aborted) return;
+      status.textContent = 'The reader could not load this issue. Try selecting it again, or open the reading PDF or original scan.';
+      console.error('Yekatit issue load:', error);
     }
   }
+
+  function movePage(delta, scrollUp) {
+    if (!documentPdf) return;
+    showPage(currentPage + delta);
+    if (scrollUp) wrapper.scrollIntoView({ block: 'start' });
+  }
+  prev.addEventListener('click', () => movePage(-1, false));
+  next.addEventListener('click', () => movePage(1, false));
+  prevBottom.addEventListener('click', () => movePage(-1, true));
+  nextBottom.addEventListener('click', () => movePage(1, true));
+  pageInput.addEventListener('change', () => showPage(pageInput.value));
+  zoom.addEventListener('change', () => showPage(currentPage));
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (documentPdf) showPage(currentPage); }, 180);
+  });
   select.addEventListener('change', () => loadIssue(select.value, true));
   loadIssue(new URLSearchParams(window.location.search).get('issue'), false);
 })();
