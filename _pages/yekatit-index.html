@@ -41,7 +41,7 @@ nav: false
         <div class="index-issue-body">
           <div class="index-issue-links">
             <a href="{{ '/archives/yekatit/' | relative_url }}#issue-{{ issue.id }}">View issue in archive</a>
-            <a href="{{ issue.pdf | escape }}" target="_blank" rel="noopener">Open PDF ↗</a>
+            <a href="{{ '/archives/yekatit/reader/' | relative_url }}?issue={{ issue.id | uri_escape }}">Read issue</a>
           </div>
           <table class="index-table">
             <thead><tr><th scope="col">Article title</th><th scope="col" class="index-page">Page</th></tr></thead>
